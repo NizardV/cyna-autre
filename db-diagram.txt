@@ -56,6 +56,11 @@ Enum promo_discount_type {
   fixed
 }
 
+Enum local {
+  fr
+  en
+}
+
 // =============================================================
 // UTILISATEURS & AUTHENTIFICATION
 // =============================================================
@@ -120,7 +125,7 @@ Table categories {
   id integer [pk, increment]
   name varchar(150) [not null]
   slug varchar(150) [unique, not null]
-  image_url varchar(500)
+  image_url varchar(255)
   display_order integer [default: 0]
 
   Indexes {
@@ -131,9 +136,7 @@ Table categories {
 Table products {
   id integer [pk, increment]
   category_id integer [not null, ref: > categories.id]
-  name varchar(200) [not null]
   slug varchar(200) [unique, not null]
-  description text [not null]
   technical_specs text
   status varchar(50)
   is_featured boolean [default: false]
@@ -161,7 +164,7 @@ Table pricing_plans {
 Table product_images {
   id integer [pk, increment]
   product_id integer [not null, ref: > products.id]
-  image_url varchar(500) [not null]
+  image_url varchar(255) [not null]
   display_order integer [default: 0]
 }
 
@@ -224,14 +227,6 @@ Table order_items {
   quantity integer [not null]
 }
 
-Table invoices {
-  id integer [pk, increment]
-  order_id integer [not null, ref: > orders.id]
-  invoice_number varchar(50) [unique, not null]
-  pdf_url varchar(500) [not null]
-  issued_at timestamp [default: `now()`]
-}
-
 // =============================================================
 // PROMOTIONS & MARKETING
 // =============================================================
@@ -255,7 +250,7 @@ Table order_promo_codes {
 // =============================================================
 Table carousel_slides {
   id integer [pk, increment]
-  image_url varchar(500) [not null]
+  image_url varchar(255) [not null]
   title varchar(200)
   display_order integer [default: 0]
 }
@@ -263,7 +258,7 @@ Table carousel_slides {
 Table product_translations {
   id integer [pk, increment]
   product_id integer [not null, ref: > products.id]
-  locale varchar(5) [not null]
+  locale local [not null]
   name varchar(200) [not null]
   description text [not null]
 
@@ -275,25 +270,10 @@ Table product_translations {
 // =============================================================
 // SUPPORT & CHATBOT 
 // =============================================================
-Table contact_messages {
-  id integer [pk, increment]
-  user_id integer [ref: > users.id]
-  email varchar(255) [not null]
-  subject varchar(255) [not null]
-  message text [not null]
-  status contact_status [not null, default: 'new']
-  created_at timestamp [not null, default: `now()`]
-
-  Indexes {
-    status
-    created_at
-  }
-}
 
 Table chatbot_conversations {
   id integer [pk, increment]
   user_id integer [ref: > users.id]
-  escalated_to_human boolean [default: false]
   started_at timestamp [default: `now()`]
 }
 
